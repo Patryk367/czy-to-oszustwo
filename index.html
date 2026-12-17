@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Czy to oszustwo?</title>
+<meta name="description" content="Prosty pomocnik dla seniorów: sprawdź, czy SMS, mail lub link to oszustwo.">
+<meta name="theme-color" content="#00463c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Oszustwo?">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+@font-face{font-family:"Atkinson Hyperlegible Next";font-weight:200 800;font-display:swap;src:url(fonts/atkinson-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Atkinson Hyperlegible Next";font-weight:200 800;font-display:swap;src:url(fonts/atkinson-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a17);--ink:light-dark(#10201c,#eef5ef);--soft:light-dark(#f2f6f1,#18261f);--line:light-dark(#c9d6cf,#2d4239);--green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--red:light-dark(#fde3de,#3a1712);--redink:light-dark(#7a1a0c,#ffc2b6);--yel:light-dark(#fff2c2,#3a3010);--yelink:light-dark(#5c4300,#ffe48a);--ok:light-dark(#e6f5c8,#16301f);--okink:light-dark(#1f4a12,#cdeeb0);--fs:19px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:var(--fs);scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",Verdana,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:860px;margin:0 auto}
+header{background:var(--green);color:#fff;padding-block:max(22px,env(safe-area-inset-top)) 0}
+header .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header svg{flex:none}
+h1{font-size:clamp(1.8rem,6vw,2.6rem);line-height:1.05;margin:0;font-weight:800;flex:1 1 9.5em}
+.size{display:flex;gap:6px}
+.size button{background:transparent;color:#fff;border:2px solid #ffffff66;border-radius:10px;min-width:48px;min-height:48px;font:inherit;font-weight:700;cursor:pointer}
+.size button[aria-pressed=true]{background:var(--lime);color:var(--green);border-color:var(--lime)}
+.sub{margin:10px 0 18px;font-size:1.05rem;color:#d9efe6;max-width:40em}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+nav a{display:block;text-align:center;padding:14px 4px;border-radius:14px 14px 0 0;color:#fff;text-decoration:none;font-weight:700;background:#ffffff1a}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+main{padding-block:26px 40px}
+section[hidden]{display:none}
+h2{font-size:clamp(1.5rem,4.5vw,2rem);line-height:1.1;margin:0 0 10px}
+label{display:block;font-weight:700;margin-bottom:8px;font-size:1.1rem}
+textarea,input{width:100%;font:inherit;font-size:max(16px,1rem);color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:14px}
+textarea{min-height:8.5em;resize:vertical}
+:focus-visible{outline:4px solid var(--coral);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:12px 24px;border-radius:16px;border:0;font:inherit;font-weight:800;font-size:1.15rem;cursor:pointer;text-decoration:none}
+.go{background:var(--green);color:#fff;width:100%;margin-top:14px;font-size:1.3rem}
+.ghost{background:var(--soft);color:var(--ink);border:2px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.row .btn{flex:1 1 240px}
+.hint{font-size:.85rem;opacity:.8;margin:8px 0 0}
+#out{margin-top:24px}
+.verdict{border-radius:20px;padding:22px;border:3px solid}
+.v-red{background:var(--red);color:var(--redink);border-color:var(--coral)}
+.v-yel{background:var(--yel);color:var(--yelink);border-color:#e0b400}
+.v-ok{background:var(--ok);color:var(--okink);border-color:#7fb85c}
+.verdict h3{margin:0 0 6px;font-size:clamp(1.6rem,5vw,2.2rem);line-height:1.1;display:flex;gap:12px;align-items:center}
+.verdict h3 svg{flex:none}
+.verdict>p{margin:0;font-size:1.1rem}
+.finds{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.finds li{background:var(--bg);color:var(--ink);border-radius:14px;padding:12px 16px}
+.finds b{display:block}
+.todo{margin-top:20px;background:var(--soft);border-radius:20px;padding:20px}
+.todo h3{margin:0 0 10px;font-size:1.35rem}
+.todo ol{margin:0;padding-left:1.4em;display:grid;gap:8px}
+.call{display:block;font-size:1.3rem;font-weight:800;margin-top:12px}
+.call a{color:inherit}
+#copied{margin-top:10px;font-weight:700}
+#manual{display:none;margin-top:10px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:16px}
+.rule{background:var(--soft);border-radius:18px;padding:18px 20px}
+.rule b{display:block;font-size:1.2rem;line-height:1.25;margin-bottom:6px}
+.rule p{margin:0}
+.rule.key{background:var(--green);color:#fff}
+.quiz{background:var(--soft);border-radius:20px;padding:20px;margin-top:16px}
+.msg{background:var(--bg);border:2px solid var(--line);border-radius:18px 18px 18px 4px;padding:16px 18px;font-size:1.1rem;margin:10px 0 16px}
+.from{font-size:.85rem;opacity:.75}
+.qbtn{flex:1 1 200px}
+.scam{background:var(--coral);color:#2a0800}
+.real{background:var(--lime);color:var(--green)}
+.fb{margin-top:16px;border-radius:16px;padding:16px;font-size:1.05rem}
+.fb.good{background:var(--ok);color:var(--okink)}
+.fb.bad{background:var(--red);color:var(--redink)}
+.prog{display:flex;justify-content:space-between;font-weight:700;gap:10px;flex-wrap:wrap}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--green)}
+.fam{display:grid;gap:14px;max-width:560px}
+.card{background:var(--soft);border-radius:20px;padding:20px;margin-top:20px}
+#inst{display:none;background:var(--lime);color:var(--green);border-radius:16px;padding:14px 16px;margin:0 0 18px;font-weight:700}
+#inst .row{margin-top:10px}
+#inst .btn{min-height:52px;flex:1 1 160px}
+#inst .ig{background:var(--green);color:#fff}
+#inst .ix{background:transparent;color:var(--green);border:2px solid var(--green)}
+footer{padding-bottom:max(22px,env(safe-area-inset-bottom));background:var(--green);color:#d9efe6;padding-block:22px;font-size:.9rem}
+footer a{color:#fff}
+@media(prefers-reduced-motion:no-preference){.verdict,.fb{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <svg width="54" height="62" viewBox="0 0 54 62" aria-hidden="true"><path d="M27 2 50 10v19c0 15-10 26-23 31C14 55 4 44 4 29V10Z" fill="#e6f5c8"/><path d="M27 2v58C14 55 4 44 4 29V10Z" fill="#fff" opacity=".35"/><path d="m16 31 8 8 15-16" fill="none" stroke="#00463c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <h1>Czy to oszustwo?</h1>
+   <div class="size" role="group" aria-label="Wielkość liter">
+    <button id="s1" data-fs="19px">A</button><button id="s2" data-fs="22px">A+</button><button id="s3" data-fs="26px">A++</button>
+   </div>
+  </div>
+  <p class="sub">Dostałeś dziwny SMS, maila albo link? Zanim klikniesz - sprawdź tutaj.</p>
+  <nav>
+   <a href="#sprawdz">Sprawdź</a><a href="#zasady">Zasady</a><a href="#quiz">Ćwicz</a><a href="#bliscy">Bliscy</a>
+  </nav>
+ </div>
+</header>
+
+<main class="band"><div class="wrap">
+
+<div id="inst" role="region" aria-label="Instalacja">
+ <span id="insttxt">Dodaj tę aplikację na ekran telefonu, żeby mieć ją zawsze pod ręką.</span>
+ <div class="row"><button class="btn ig" id="instgo">Dodaj na ekran</button><button class="btn ix" id="instno">Nie teraz</button></div>
+</div>
+
+<section id="v-sprawdz">
+ <label for="txt">Wklej tutaj podejrzaną wiadomość lub link</label>
+ <textarea id="txt" placeholder="Np. treść SMS-a, maila albo adres strony"></textarea>
+ <p class="hint">Wiadomość, którą tu wkleisz, zostaje tylko w Twoim telefonie i nigdzie nie jest wysyłana.</p>
+ <button class="btn go" id="check">Sprawdź wiadomość</button>
+ <div id="out" aria-live="polite"></div>
+</section>
+
+<section id="v-zasady" hidden>
+ <h2>Złote zasady</h2>
+ <p>Zapamiętaj choć jedną: <b>jeśli ktoś Cię pogania i chodzi o pieniądze, rozłącz się i zadzwoń do bliskich.</b></p>
+ <div class="rules" id="rules"></div>
+</section>
+
+<section id="v-quiz" hidden>
+ <h2>Ćwicz: oszustwo czy prawda?</h2>
+ <p>Przeczytaj wiadomość i zdecyduj. Przykłady oparte na typowych oszustwach.</p>
+ <div class="quiz" id="quiz"></div>
+</section>
+
+<section id="v-bliscy" hidden>
+ <h2>Zaufana osoba</h2>
+ <p>Wpisz kogoś z rodziny, do kogo zadzwonisz, gdy coś Cię zaniepokoi. Aplikacja pokaże ten numer przy każdym podejrzanym wyniku.</p>
+ <div class="fam card">
+  <div><label for="cname">Imię</label><input id="cname" autocomplete="off" placeholder="Np. wnuczka Ania"></div>
+  <div><label for="cphone">Numer telefonu</label><input id="cphone" type="tel" inputmode="tel" autocomplete="off" placeholder="Np. 600 100 200"></div>
+  <button class="btn go" id="savec" style="margin-top:0">Zapisz</button>
+  <p id="savedmsg" class="hint" aria-live="polite"></p>
+ </div>
+ <div class="card">
+  <h3 style="margin-top:0">Gdzie zgłosić oszustwo</h3>
+  <ol style="display:grid;gap:8px;padding-left:1.4em;margin:0">
+   <li><b>Podejrzany SMS:</b> przekaż go bezpłatnie na numer <b>8080</b> (CERT Polska).</li>
+   <li><b>Strona lub mail:</b> zgłoś na <a href="https://incydent.cert.pl">incydent.cert.pl</a>.</li>
+   <li><b>Podałeś dane lub kod:</b> natychmiast zadzwoń do banku na numer z odwrotu karty i zastrzeż kartę.</li>
+   <li><b>Straciłeś pieniądze:</b> zgłoś to na policję, numer alarmowy <b>112</b>.</li>
+  </ol>
+ </div>
+</section>
+
+</div></main>
+
+<footer class="band"><div class="wrap">
+ To pomocnik, a nie gwarancja. Sprawdza typowe sygnały oszustwa, ale nie zna każdego. W razie wątpliwości zawsze zapytaj bliskich lub zadzwoń do banku sam.
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.toLowerCase().replace(/[ąćęłńóśźż]/g,c=>'acelnoszz'['ąćęłńóśźż'.indexOf(c)]);
+
+/* ---------- reguły tekstu ---------- */
+const RULES=[
+ {re:/(podaj|przeslij|wyslij|przekaz|potrzebuj\w*|daj|pozycz\w*|przepisz|odczytaj)\W+(\w+\W+){0,5}(kod\w*|blik|pin|haslo)/,crit:1,t:'Ktoś prosi o kod BLIK, PIN lub hasło',d:'Bank, policja ani kurier nigdy o to nie proszą. Kto prosi o kod, chce ukraść pieniądze.'},
+ {re:/bezpieczne konto|konto techniczne|dzial bezpieczenstwa|przelej (srodki|pieniadze|oszczednosci)|ktos probuje (wyplacic|zalogowac|wziac)|zaciagnieto kredyt|proba (kradziezy|wyludzenia)/,crit:1,t:'Udawanie pracownika banku',d:'Nie ma czegoś takiego jak "bezpieczne konto". To najczęstsza sztuczka oszustów.'},
+ {re:/anydesk|teamviewer|quick ?support|rustdesk|zainstaluj\w* (aplikacj|program)|pobierz\w* (aplikacj|program)/,crit:1,t:'Prośba o zainstalowanie programu',d:'Takie programy dają obcej osobie dostęp do Twojego telefonu i konta w banku.'},
+ {re:/(gotowk|pieniadz)\w*\W+(\w+\W+){0,6}(kurier|odbier|przekaz|zostaw|wyrzuc)|kurier odbierze|odbierze (pieniadze|gotowke)/,crit:1,t:'Przekazanie gotówki obcej osobie',d:'Policja i prokuratura nigdy nie odbierają pieniędzy od ludzi. Nikomu ich nie dawaj.'},
+ {re:/nikomu nie mow|nie mow nikomu|nie informuj|tajemnic|nie rozlaczaj|nie mow (rodzinie|w banku|pracownikowi|nikomu)/,w:4,t:'Każe trzymać sprawę w tajemnicy',d:'Prawdziwe instytucje nie zabraniają rozmowy z rodziną. Oszuści tak, bo boją się, że ktoś ich zdemaskuje.'},
+ {re:/pilne|pilnie|natychmiast|w ciagu (24|48|12|2|1) ?(h|godz)|jeszcze dzis|dzisiaj do|ostatnie (ostrzezenie|wezwanie|przypomnienie)|zostanie (zablokowan|zawieszon|odlaczon|usunie)|zablokowan|zawieszon/,w:2,t:'Pośpiech i straszenie',d:'Oszuści poganiają, żebyś nie miał czasu pomyśleć ani kogoś zapytać.'},
+ {re:/doplat|doplac|niedoplat|oplac\w* (przesylk|paczk|zaleg)|zaleg\w* (platnos|oplat)|\d+[,.]\d{2} ?(zl|pln)/,w:2,t:'Prośba o małą dopłatę',d:'Drobna kwota (np. 1,99 zł) to przynęta. Po kliknięciu fałszywa strona kradnie dane karty lub konta.'},
+ {re:/zmienil\w* numer|nowy numer|(zepsul|zgubil|utopil)\w* (mi sie )?telefon|telefon mi sie (zepsul|zgubil)|babciu|dziadku|wnucz|mial\w* wypadek|potrzebuje pieniedzy|pilnie potrzebuj|kaucj|adwokat/,w:3,t:'Podszywanie się pod kogoś z rodziny',d:'"Nowy numer" i prośba o pieniądze to metoda na wnuczka. Zadzwoń na stary, znany Ci numer tej osoby.'},
+ {re:/policj|prokurat|\bcbs\b|\bcba\b|funkcjonariusz|komisarz|akcj\w* (policji|rozpracow)/,w:3,t:'Powołanie się na policję lub prokuraturę',d:'Policja nie załatwia spraw przez SMS ani nie prosi o pomoc w "akcji" z Twoimi pieniędzmi.'},
+ {re:/wygral\w*|wygrana|nagrod|odbierz (prezent|nagrode|bon)|wylosowan|gratulacje/,w:3,t:'Wygrana, o którą się nie starałeś',d:'Jeśli nie brałeś udziału w konkursie, nie mogłeś wygrać. To przynęta.'},
+ {re:/inwestyc|kryptowalut|bitcoin|gwarantowan\w* zysk|pewny zysk|pasywn\w* dochod|platform\w* inwestycyjn|zarob\w* (nawet )?\d/,w:3,t:'Obietnica łatwego zarobku',d:'Pewny i szybki zysk nie istnieje. Fałszywe inwestycje często używają twarzy znanych osób.'},
+ {re:/(podaj|uzupelnij|potwierdz|zweryfikuj|aktualizuj)\W+(\w+\W+){0,4}(dane|pesel|numer\w* karty|login|dowod|konta)|zaloguj sie|weryfikacj\w* konta|aktualizacj\w* danych/,w:3,t:'Prośba o dane lub zalogowanie',d:'Nie loguj się do banku z linku w wiadomości. Wejdź do banku przez jego aplikację.'},
+ {re:/paczk|przesylk|inpost|\bdpd\b|\bdhl\b|poczta polska|adres (niepelny|nieprawidlow|niekompletn)|wstrzyman\w* (paczk|przesylk|dostaw)/,w:1,t:'Wiadomość o paczce',d:'Oszuści często podszywają się pod kurierów. Sprawdź paczkę w oficjalnej aplikacji przewoźnika.'},
+ {re:/odlaczeni\w* (pradu|energii|gazu)|odlaczymy|zaleg\w* rachun|\bpge\b|tauron|\benea\b|energa/,w:2,t:'Groźba odłączenia prądu lub gazu',d:'Dostawcy prądu nie wyłączają go po jednym SMS-ie z linkiem. Sprawdź rachunek w biurze obsługi.'},
+ {re:/kliknij|wejdz w link|link ponizej|pod linkiem|w linku/,w:1,t:'Namawianie do kliknięcia w link',d:'Do ważnych spraw wchodź sam, wpisując adres lub przez aplikację. Nie przez link z wiadomości.'}
+];
+
+/* ---------- linki ---------- */
+const BRANDS={pko:['pkobp.pl','ipko.pl','pkobp.com'],mbank:['mbank.pl'],santander:['santander.pl'],pekao:['pekao.com.pl'],millennium:['bankmillennium.pl'],alior:['aliorbank.pl'],ingbank:['ing.pl'],inpost:['inpost.pl','inpost.eu'],poczta:['poczta-polska.pl','pocztapolska.pl'],dpd:['dpd.com.pl','dpd.com'],dhl:['dhl.com','dhl.pl'],allegro:['allegro.pl'],olx:['olx.pl'],pge:['pge.pl','gkpge.pl','pge-obrot.pl'],tauron:['tauron.pl'],orlen:['orlen.pl'],gov:['gov.pl'],zus:['zus.pl'],facebook:['facebook.com'],blik:['blikmobile.pl','blik.com'],vinted:['vinted.pl','vinted.com']};
+const SHORT=['bit.ly','tinyurl.com','cutt.ly','t.ly','is.gd','rb.gy','shorturl.at','tiny.cc','ow.ly','goo.su','s.id','t.co'];
+const BADTLD=['xyz','top','click','online','shop','site','live','icu','buzz','link','info','cc','ru','cn','win','lol','sbs','cfd','rest','bond','store','fun','vip','pw','tk'];
+const URLRE=/(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|\b[a-z0-9][a-z0-9-]*(\.[a-z0-9-]+)*\.[a-z]{2,6}(\/[^\s<>"']*)?)/gi;
+
+function links(text){
+ const found=[],seen=new Set();
+ for(const m of text.matchAll(URLRE)){
+  let u=m[0].replace(/[.,;:!?)]+$/,'');
+  if(!/^https?:/i.test(u)){ if(!/\//.test(u)&&!/^www\./i.test(u)&&!/\.(pl|com|net|org|eu|xyz|top|click|online|shop|site|live|icu|buzz|link|info|cc|ru|cn|me|io|app|store|fun|vip|win|lol|sbs|cfd|rest|bond|pw|tk|ly|gd|at)$/i.test(u))continue; }
+  let host;try{host=new URL(/^https?:/i.test(u)?u:'http://'+u).hostname.toLowerCase()}catch(e){continue}
+  if(seen.has(host)||!host.includes('.'))continue;seen.add(host);
+  found.push({u,host,http:/^http:/i.test(u)});
+ }
+ return found;
+}
+function checkLink(L){
+ const h=L.host,f=[];let w=0,crit=0,official=null;
+ for(const [k,offs] of Object.entries(BRANDS)){
+  const own=offs.find(o=>h===o||h.endsWith('.'+o));
+  if(own){official=own;break}
+ }
+ if(official) return {w:0,f:[{ok:1,t:'Adres '+h+' wygląda na prawdziwy',d:'Mimo to bezpieczniej wejść na stronę przez aplikację lub wpisać adres samemu.'}]};
+ for(const k of Object.keys(BRANDS)){ if(h.replace(/-/g,'').includes(k)){crit=1;f.push({t:'Fałszywy adres udający "'+k.toUpperCase()+'"',d:'Adres '+h+' tylko przypomina prawdziwą firmę. Prawdziwa strona to '+BRANDS[k][0]+'.'});break} }
+ if(SHORT.some(s=>h===s)){w+=3;f.push({t:'Skrócony link ('+h+')',d:'Nie wiadomo, dokąd naprawdę prowadzi. Oszuści używają go, żeby ukryć fałszywy adres.'})}
+ if(/^\d+\.\d+\.\d+\.\d+$/.test(h)){w+=4;f.push({t:'Link to same cyfry',d:'Prawdziwe firmy nie używają takich adresów.'})}
+ if(h.startsWith('xn--')||h.includes('.xn--')){w+=3;f.push({t:'Adres z podrobionymi literami',d:'Niektóre litery tylko wyglądają jak zwykłe. To typowe dla fałszywych stron.'})}
+ const tld=h.split('.').pop();
+ if(BADTLD.includes(tld)){w+=3;f.push({t:'Nietypowa końcówka adresu (.'+tld+')',d:'Polskie firmy i urzędy używają zwykle .pl lub .com. Takie końcówki często mają fałszywe strony.'})}
+ if((h.match(/-/g)||[]).length>=2){w+=2;f.push({t:'Dziwnie zbudowany adres',d:h+' ma wiele myślników, jak "paczka-doplata-pl". Prawdziwe strony tak nie wyglądają.'})}
+ if(L.http&&!f.length){w+=1;f.push({t:'Strona bez zabezpieczenia (http)',d:'Na takiej stronie nigdy nie wpisuj danych.'})}
+ if(!f.length){w+=1;f.push({t:'Nieznany adres: '+h,d:'Nie znam tej strony. Nie wpisuj na niej danych ani numeru karty.'})}
+ return {w,crit,f};
+}
+
+/* ---------- analiza ---------- */
+function analyze(text){
+ const n=' '+norm(text)+' ';let score=0,crit=0;const finds=[],goods=[];
+ for(const r of RULES){ if(r.re.test(n)){ finds.push(r); if(r.crit)crit=1; else score+=r.w } }
+ const ls=links(text);
+ for(const L of ls){ const c=checkLink(L); score+=c.w; if(c.crit)crit=1; c.f.forEach(x=>(x.ok?goods:finds).push(x)) }
+ if(ls.length&&score>0)score+=1;
+ const level=crit||score>=6?'red':score>=2?'yel':'ok';
+ return {level,finds,goods,links:ls.length};
+}
+
+const ICON={red:'<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M14 2h16l12 12v16L30 42H14L2 30V14Z" fill="#ff6f59"/><path d="m15 15 14 14m0-14L15 29" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>',
+ yel:'<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 3 42 40H2Z" fill="#f2c200" stroke-linejoin="round"/><path d="M22 15v12" stroke="#3a2a00" stroke-width="5" stroke-linecap="round"/><circle cx="22" cy="33.5" r="3" fill="#3a2a00"/></svg>',
+ ok:'<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#7fb85c"/><path d="m12 22 7 7 13-14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+const HEAD={red:['To wygląda na oszustwo','Nie klikaj, nie odpisuj i nie podawaj żadnych danych ani kodów.'],
+ yel:['Uważaj, coś tu jest nie tak','Ta wiadomość ma cechy oszustwa. Zanim cokolwiek zrobisz, zapytaj kogoś bliskiego.'],
+ ok:['Nie widzę typowych oznak oszustwa','To nie znaczy, że na pewno jest bezpiecznie. Jeśli ktoś prosi o pieniądze lub pogania, zadzwoń do bliskich.']};
+const TODO={red:['Nie klikaj w link i nie oddzwaniaj na numer z wiadomości.','Usuń wiadomość albo zablokuj nadawcę.','Jeśli to SMS: przekaż go bezpłatnie na numer 8080 (CERT Polska).','Jeśli już coś kliknąłeś lub podałeś: zadzwoń od razu do banku na numer z odwrotu karty.'],
+ yel:['Nie klikaj jeszcze w żaden link.','Sprawdź sprawę sam: przez aplikację banku lub kuriera, albo dzwoniąc na znany Ci numer.','Pokaż wiadomość komuś bliskiemu.'],
+ ok:['Jeśli to sprawa z bankiem lub kurierem, i tak sprawdź ją w ich oficjalnej aplikacji.','Gdy ktoś zacznie prosić o pieniądze lub kody, wróć tu albo zadzwoń do bliskich.']};
+
+function contactHTML(){
+ const nm=store.get('cname'),ph=store.get('cphone');
+ if(!ph) return '<p style="margin:12px 0 0">Wpisz zaufaną osobę w zakładce <a href="#bliscy">Bliscy</a>, a jej numer pojawi się tutaj.</p>';
+ const tel=ph.replace(/[^\d+]/g,'');
+ return '<span class="call">Zadzwoń do: '+esc(nm||'bliskiej osoby')+', <a href="tel:'+esc(tel)+'">'+esc(ph)+'</a></span>';
+}
+
+function render(text){
+ const out=$('out');
+ if(!text.trim()){out.innerHTML='';return}
+ const r=analyze(text),[h,p]=HEAD[r.level];
+ const list=[...r.finds,...r.goods];
+ out.innerHTML='<div class="verdict v-'+r.level+'"><h3>'+ICON[r.level]+esc(h)+'</h3><p>'+esc(p)+'</p>'
+  +(list.length?'<ul class="finds">'+list.map(f=>'<li><b>'+esc(f.t)+'</b>'+esc(f.d)+'</li>').join('')+'</ul>':'')+'</div>'
+  +'<div class="todo"><h3>Co teraz zrobić</h3><ol>'+TODO[r.level].map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>'
+  +(r.level!=='ok'?contactHTML():'')
+  +'<div class="row"><button class="btn ghost" id="ask">Skopiuj, żeby wysłać bliskim</button><button class="btn ghost" id="clear">Sprawdź coś innego</button></div>'
+  +'<p id="copied" aria-live="polite"></p><textarea id="manual" readonly aria-label="Tekst do skopiowania"></textarea></div>';
+ $('ask').onclick=()=>{
+  const msg='Cześć, dostałem/am taką wiadomość. Czy to oszustwo?\n\n"'+text.trim()+'"';
+  const done=()=>{$('copied').textContent='Skopiowane. Wklej to w SMS-ie lub na Messengerze do bliskiej osoby.'};
+  const fail=()=>{const m=$('manual');m.value=msg;m.style.display='block';m.select();$('copied').textContent='Zaznacz poniższy tekst i skopiuj go ręcznie.'};
+  try{navigator.clipboard.writeText(msg).then(done,fail)}catch(e){fail()}
+ };
+ $('clear').onclick=()=>{$('txt').value='';out.innerHTML='';$('txt').focus()};
+}
+$('check').onclick=()=>{render($('txt').value);$('out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
+$('txt').addEventListener('input',e=>{if(!e.isTrusted)render($('txt').value)});
+
+/* ---------- zasady ---------- */
+const RULESTXT=[
+ ['Bank nigdy nie prosi o kod BLIK, PIN ani hasło','Ani przez telefon, ani SMS-em, ani mailem. Nigdy.',1],
+ ['Nie ma "bezpiecznego konta"','Kto każe przelać tam oszczędności, jest oszustem, nawet jeśli mówi, że jest z banku lub policji.',1],
+ ['Dzwonią z banku? Rozłącz się','I zadzwoń sam na numer z odwrotu karty. Numer na ekranie telefonu można podrobić.'],
+ ['Policja nie odbiera pieniędzy','Nigdy nie dawaj gotówki kurierowi ani "funkcjonariuszowi". Nie wyrzucaj jej przez okno.'],
+ ['Wnuczek pisze z nowego numeru?','Zadzwoń na jego stary numer albo do jego rodziców, zanim cokolwiek wyślesz.'],
+ ['Nie instaluj programów na prośbę obcych','AnyDesk, TeamViewer i podobne dają złodziejowi władzę nad Twoim telefonem.'],
+ ['Pośpiech i tajemnica to sygnał alarmowy','Prawdziwa sprawa poczeka 10 minut, aż zapytasz rodzinę.'],
+ ['Nie klikaj w linki o dopłatach','Paczkę, rachunek czy konto sprawdzaj w oficjalnej aplikacji, nie z linku w SMS-ie.'],
+ ['Za dobre, żeby było prawdziwe? To pułapka','Wygrane bez konkursu i pewny zysk z inwestycji to przynęta.']
+];
+$('rules').innerHTML=RULESTXT.map(([t,d,k])=>'<div class="rule'+(k?' key':'')+'"><b>'+t+'</b><p>'+d+'</p></div>').join('');
+
+/* ---------- quiz ---------- */
+const Q=[
+ {from:'SMS od: InPost-Info',m:'Twoja przesyłka została wstrzymana z powodu niepełnego adresu. Dopłać 1,99 zł: inpost-doplata.xyz',s:1,e:'Oszustwo. Prawdziwy InPost ma adres inpost.pl, a końcówka .xyz i prośba o małą dopłatę to typowa pułapka.'},
+ {from:'Messenger od: Tomek',m:'Babciu, to ja, zepsuł mi się telefon i piszę z nowego numeru. Pilnie potrzebuję 800 zł, możesz mi dać kod BLIK? Oddam jutro.',s:1,e:'Oszustwo, metoda na wnuczka. Nigdy nie dawaj kodu BLIK przez wiadomość. Zadzwoń do wnuczka na jego stary numer.'},
+ {from:'SMS od: Twój bank',m:'Kod do logowania w aplikacji: 482913. Nie przekazuj go nikomu, także pracownikom banku.',s:0,e:'Prawdziwa wiadomość, jeśli sam przed chwilą się logowałeś. Bank wysyła kod, ale nigdy o niego nie prosi. Jeśli się nie logowałeś, nikomu go nie podawaj.'},
+ {from:'Telefon od: "Policja"',m:'Dzień dobry, komisarz Nowak. Prowadzimy akcję przeciwko oszustom bankowym. Proszę wypłacić oszczędności, kurier odbierze je jako dowód. Nikomu o tym nie mówić.',s:1,e:'Oszustwo. Policja nigdy nie odbiera pieniędzy i nie każe trzymać sprawy w tajemnicy przed rodziną.'},
+ {from:'SMS od: Przychodnia',m:'Przypominamy o wizycie u lekarza rodzinnego w czwartek o 10:30. W razie odwołania prosimy o kontakt z rejestracją.',s:0,e:'Prawdziwa wiadomość. Nie ma linku, pośpiechu ani prośby o pieniądze czy dane.'},
+ {from:'SMS od: PGE',m:'Z powodu zaległego rachunku dziś o 21:00 nastąpi odłączenie prądu. Ureguluj należność: pge-platnosci-online.top',s:1,e:'Oszustwo. Prąd nie jest wyłączany po jednym SMS-ie, a prawdziwa strona PGE to pge.pl, nie dziwny adres z myślnikami.'},
+ {from:'Mail od: Wsparcie Banku',m:'Wykryliśmy podejrzane logowanie. Konsultant zadzwoni i pomoże zainstalować aplikację AnyDesk, aby zabezpieczyć konto.',s:1,e:'Oszustwo. Bank nigdy nie każe instalować programów. AnyDesk daje złodziejowi dostęp do Twojego telefonu.'}
+];
+let qi=0,qok=0,qans=null;
+function drawQuiz(){
+ const box=$('quiz');
+ if(qi>=Q.length){box.innerHTML='<h3 style="margin-top:0;font-size:1.6rem">Wynik: '+qok+' z '+Q.length+'</h3><p>'+(qok===Q.length?'Świetnie! Rozpoznajesz oszustów jak ekspert.':'Dobra robota. Warto przejrzeć Złote zasady i spróbować jeszcze raz.')+'</p><div class="row"><button class="btn go" id="qre" style="margin-top:0">Jeszcze raz</button><a class="btn ghost" href="#zasady">Złote zasady</a></div>';$('qre').onclick=()=>{qi=0;qok=0;qans=null;drawQuiz()};return}
+ const q=Q[qi];
+ box.innerHTML='<div class="prog"><span>Pytanie '+(qi+1)+' z '+Q.length+'</span><span>Dobre odpowiedzi: '+qok+'</span></div><div class="bar"><i style="width:'+(qi/Q.length*100)+'%"></i></div>'
+  +'<div class="from">'+q.from+'</div><div class="msg">'+q.m+'</div>'
+  +(qans===null?'<div class="row"><button class="btn qbtn scam" id="qs">To oszustwo</button><button class="btn qbtn real" id="qr">To prawdziwa wiadomość</button></div>'
+  :'<div class="fb '+(qans===!!q.s?'good':'bad')+'"><b>'+(qans===!!q.s?'Dobrze!':'Niestety nie.')+'</b> '+q.e+'</div><button class="btn go" id="qn">Dalej</button>');
+ if(qans===null){$('qs').onclick=()=>answer(true);$('qr').onclick=()=>answer(false)}else $('qn').onclick=()=>{qi++;qans=null;drawQuiz()};
+}
+function answer(a){qans=a;if(a===!!Q[qi].s)qok++;drawQuiz()}
+drawQuiz();
+
+/* ---------- bliscy ---------- */
+$('cname').value=store.get('cname')||'';$('cphone').value=store.get('cphone')||'';
+$('savec').onclick=()=>{store.set('cname',$('cname').value.trim());store.set('cphone',$('cphone').value.trim());$('savedmsg').textContent=$('cphone').value.trim()?'Zapisane. Ten numer pojawi się przy podejrzanych wiadomościach.':'Zapisane bez numeru.'};
+
+/* ---------- wielkość liter ---------- */
+function setFs(v){document.documentElement.style.setProperty('--fs',v);['s1','s2','s3'].forEach(i=>$(i).setAttribute('aria-pressed',$(i).dataset.fs===v));store.set('fs',v)}
+['s1','s2','s3'].forEach(i=>$(i).onclick=()=>setFs($(i).dataset.fs));
+setFs(store.get('fs')||'19px');
+
+/* ---------- zakładki ---------- */
+const TABS=['sprawdz','zasady','quiz','bliscy'];
+function route(){const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'sprawdz';TABS.forEach(x=>{$('v-'+x).hidden=x!==t;document.querySelector('nav a[href="#'+x+'"]').toggleAttribute('aria-current',x===t);if(x===t)document.querySelector('nav a[href="#'+x+'"]').setAttribute('aria-current','page')})}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
+
+
+/* ---------- instalacja (PWA) ---------- */
+let deferred=null;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const showInst=()=>{if(!standalone&&store.get('instno')!=='1')$('inst').style.display='block'};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;showInst()});
+if(ios&&!standalone){$('insttxt').textContent='Aby dodać aplikację na ekran iPhone\'a: naciśnij przycisk Udostępnij (kwadrat ze strzałką w górę) na dole Safari, a potem "Do ekranu początkowego".';$('instgo').style.display='none';showInst()}
+$('instgo').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('inst').style.display='none'};
+$('instno').onclick=()=>{store.set('instno','1');$('inst').style.display='none'};
+addEventListener('appinstalled',()=>{$('inst').style.display='none'});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+/* ---------- przykład na start ---------- */
+if(!store.get('seen')){
+ $('txt').value='Twoja przesyłka InPost została wstrzymana z powodu niepełnego adresu. Dopłać 1,99 zł w ciągu 24h, inaczej paczka wróci do nadawcy: https://inpost-pl-doplata.xyz/paczka';
+ render($('txt').value);
+ store.set('seen','1');
+}
+}
+</script>
+</body>
+</html>
